@@ -2,7 +2,8 @@
 
 **April 6th, 2017:** (Bradley Evans) Begin familiarization with code. Current objective is to get iCTF working as-is on an independent machine. Machine appears to need to run some form of Linux to execute the setup steps.
 
-**April 14th, 2017** (Bradley Evans) Late post, but reSo. I'm in that bevan006 trying to at least get minimum dependencies up so I can test out the functionality behind these *.py files in `ictf-framework`. The shebang at the top is `#!/usr/bin/env python2.7`so definately dealing with python 2.7 here. I have `pip` going and have laid in most of the dependencies, but what I run into now is: 
+**April 14th, 2017** (Bradley Evans) Late post, but reposting from a Slack discussion
+So. I'm in bevan006 (our testing server) trying to at least get minimum dependencies up so I can test out the functionality behind these *.py files in `ictf-framework`. The shebang at the top is `#!/usr/bin/env python2.7`so definately dealing with python 2.7 here. I have `pip` going and have laid in most of the dependencies, but what I run into now is: 
 ```
 [root@bevan006 vmcreator]# ./create_vms.py
 Traceback (most recent call last):
@@ -32,4 +33,4 @@ def status(game_hash, status_msg):
     if status_msg in ['READY','CONFIRMED','PENDING','ERROR']:
         requests.post("http://ictf.cs.ucsb.edu/framework/ctf/status/"+game_hash+"/"+status_msg+"?secret="+secrets.API_SECRET)
 ```
-This makes me suspect that `secrets` here is actually some sort of configuration file that defines things like default passwords, API passwords, etc.posting from a Slack discussion:
+This makes me suspect that `secrets` here is actually some sort of configuration file that defines things like default passwords, API passwords, etc.
