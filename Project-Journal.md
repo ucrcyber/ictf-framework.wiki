@@ -1,6 +1,7 @@
 # Project Journal
 
-**April 6th, 2017:** (Bradley Evans) Begin familiarization with code. Current objective is to get iCTF working as-is on an independent machine. Machine appears to need to run some form of Linux to execute the setup steps.
+**April 20th, 2017:** (Bradley Evans) So I discovered a pull request in the original iCTF repository hosted by UCSB SecLab ( https://github.com/ucsb-seclab/ictf-framework/pull/17 ). Seems that someone wrote up a way to generate VMs locally, so I'm testing it. Problem now is that I do not have a "base VM" image as was originally used in the competition (the links are old and broken). 
+So what to do now? From context (the README.md in the pull request's vmcreator/ directory) it seems that the "base VM" is simply some sort of basic Ubuntu install. Since the originals are not available, I should be able to roll a basic Ubuntu .vbox and test it in the configuration. My next question is how the VM is provisioned. I'm sure I'll find clues in the python code.
 
 **April 14th, 2017** (Bradley Evans) Late post, but reposting from a Slack discussion
 So. I'm in bevan006 (our testing server) trying to at least get minimum dependencies up so I can test out the functionality behind these *.py files in `ictf-framework`. The shebang at the top is `#!/usr/bin/env python2.7`so definately dealing with python 2.7 here. I have `pip` going and have laid in most of the dependencies, but what I run into now is: 
@@ -34,3 +35,6 @@ def status(game_hash, status_msg):
         requests.post("http://ictf.cs.ucsb.edu/framework/ctf/status/"+game_hash+"/"+status_msg+"?secret="+secrets.API_SECRET)
 ```
 This makes me suspect that `secrets` here is actually some sort of configuration file that defines things like default passwords, API passwords, etc.
+
+**April 6th, 2017:** (Bradley Evans) Begin familiarization with code. Current objective is to get iCTF working as-is on an independent machine. Machine appears to need to run some form of Linux to execute the setup steps.
+
