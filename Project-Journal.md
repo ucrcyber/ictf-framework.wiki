@@ -4,6 +4,68 @@
 
 So what to do now? From context (the README.md in the pull request's vmcreator/ directory) it seems that the "base VM" is simply some sort of basic Ubuntu install. Since the originals are not available, I should be able to roll a basic Ubuntu .vbox and test it in the configuration. My next question is how the VM is provisioned. I'm sure I'll find clues in the python code.
 
+Each game appears to get provisioned with services starting with a JSON file. Here's an example that was included in the new code.
+```
+  1 {"num_services": 2,
+  2  "name": "iCTF",
+  3  "services": [
+  4  {"service_name": "service_1"},
+  5  {"service_name": "service_2"}
+  6  ],
+  7  "sudo": true,
+  8  "teams": [{
+  9    "password": "pass1",
+ 10    "name": "team1"},
+ 11  { "password": "pass2",
+ 12    "name": "team2"},
+ 13  {"password": "pass3",
+ 14    "name": "team3"}]}
+```
+Pretty straightforward. How are these variables referenced elsewhere? In `create_vms.py`:
+```
+ 36     try:
+ 37         game = args.game
+ 38         logging.debug("Game description JSON: {}".format(game))
+ 39         status(game_hash, "Started creating VMs", args.remote)
+ 40
+ 41         assert re.match(r'[a-zA-Z0-9]+\Z', game_hash)
+ 42         status(game_hash, "PENDING", args.remote)
+ 43
+ 44         game_name = game['name']
+ 45         assert re.match(r'[a-zA-Z0-9 _-]+\Z', game_name)
+ 46         teams = game['teams']
+ 47         services = [s['service_name'] for s in game['services']]
+ 48         sudo = game.get('sudo', False)
+ 49
+ 50         logging.info("Game name: {}".format(game_name))
+ 51         logging.info("Teams: {}".format(teams))
+ 52         logging.info("Services: {}".format(services))
+ 53         assert game['num_services'] == len(game['services'])
+ 54         assert game['num_services'] == len(services)
+```
+Okay. So now what? I guess there are some services listed in `services/`, but I'm still not really sure how the provisioning mechanism works. It looks like `create_vms.py` calls a function in `vm.py` (in the same directory), so lets look at that.
+```
+ 76         status(game_hash,
+ 77                "Setting up the services for Team {}".format(team_id), remote)
+ 78         for service_name in services:
+ 79             package_name = re.split('ictf-20[\d]+-', service_name)[1]
+ 80             assert re.match(r'[a-zA-Z0-9_-]+\Z', service_name)
+ 81             mountdir_install_deb(mntdir,
+ 82                                  '/ictf/services/{}/{}_0.1_i386.deb'.format(service_name, package_name))
+ 83
+ 84         status(game_hash, "Finalizing the VM for Team {}".format(team_id),
+ 85                remote)
+ 86         mountdir_end_config(mntdir)
+ 87         subprocess.call(["sudo", "umount", '{}/dev'.format(mntdir)])
+ 88         guestunmount(mntdir, guestmount_pidfile)
+ 89     except:
+ 90         subprocess.call(["sudo", "umount", "-l", '{}/dev'.format(mntdir)])
+ 91         # Do it in the background, in case it blocks
+ 92         subprocess.Popen(["sudo", "guestunmount", mntdir])
+ 93         raise
+```
+Ah. Okay. So it seems to want to look for a .deb file located at `services/service_name/service_name_0.1_i386.deb`. There are some .deb files in the services/ directory (and not in the path described) but at least we're moving forward.
+
 ---
 **April 14th, 2017** (Bradley Evans) Late post, but reposting from a Slack discussion
 So. I'm in bevan006 (our testing server) trying to at least get minimum dependencies up so I can test out the functionality behind these *.py files in `ictf-framework`. The shebang at the top is `#!/usr/bin/env python2.7`so definately dealing with python 2.7 here. I have `pip` going and have laid in most of the dependencies, but what I run into now is: 
